@@ -1,14 +1,21 @@
-FROM python:latest
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=8080
 
 WORKDIR /app
 
-COPY . .
+RUN groupadd --gid 10001 appgroup \
+    && useradd --uid 10001 --gid appgroup --shell /bin/false --create-home appuser
 
-RUN pip install -r requirements.txt
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-ENV API_TOKEN=changeme-super-secret
-ENV FLASK_DEBUG=1
+COPY app/ ./app/
 
-EXPOSE 5000
+USER appuser
 
-CMD python app/main.py
+EXPOSE 8080
+
+CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-8080} --workers 2 --threads 4 --preload --access-logfile - --error-logfile - app.main:app"]
