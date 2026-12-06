@@ -43,7 +43,7 @@ def create_app():
         token = os.environ.get("API_TOKEN", "")
         header = request.headers.get("Authorization", "")
         if not token or header != f"Bearer {token}":
-            return jsonify(error="unauthorized"), 403
+            return jsonify(error="unauthorized"), 401
         return jsonify(checks=CHECKS)
 
     return app
@@ -52,4 +52,5 @@ def create_app():
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "8080")), debug=True)
+    debug = os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true")
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "8080")), debug=debug)
