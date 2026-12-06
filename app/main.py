@@ -1,4 +1,4 @@
-"""pingboard - a tiny uptime-check API used for the CloudAid DevOps challenge."""
+"""pingboard - a tiny uptime-check API for the CloudAid DevOps challenge."""
 import os
 import time
 
@@ -7,10 +7,30 @@ from flask import Flask, jsonify, request
 STARTED_AT = time.time()
 
 CHECKS = [
-    {"name": "api-gateway", "region": "ca-central-1", "status": "up", "latency_ms": 85},
-    {"name": "auth", "region": "us-east-1", "status": "up", "latency_ms": 120},
-    {"name": "billing-worker", "region": "eu-central-1", "status": "degraded", "latency_ms": 1200},
-    {"name": "search-indexer", "region": "us-west-2", "status": "down", "latency_ms": None},
+    {
+        "name": "api-gateway",
+        "region": "ca-central-1",
+        "status": "up",
+        "latency_ms": 85,
+    },
+    {
+        "name": "auth",
+        "region": "us-east-1",
+        "status": "up",
+        "latency_ms": 120,
+    },
+    {
+        "name": "billing-worker",
+        "region": "eu-central-1",
+        "status": "degraded",
+        "latency_ms": 1200,
+    },
+    {
+        "name": "search-indexer",
+        "region": "us-west-2",
+        "status": "down",
+        "latency_ms": None,
+    },
 ]
 
 
@@ -53,4 +73,5 @@ app = create_app()
 
 if __name__ == "__main__":
     debug = os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true")
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "8080")), debug=debug)
+    port = int(os.environ.get("PORT", "8080"))
+    app.run(host="0.0.0.0", port=port, debug=debug)

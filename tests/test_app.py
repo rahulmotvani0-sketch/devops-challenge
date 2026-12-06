@@ -22,7 +22,9 @@ def test_healthz(client):
 
 
 def test_checks_with_token(client):
-    res = client.get("/api/checks", headers={"Authorization": "Bearer test-token"})
+    res = client.get(
+        "/api/checks", headers={"Authorization": "Bearer test-token"}
+    )
     assert res.status_code == 200
     assert len(res.get_json()["checks"]) == 4
 
