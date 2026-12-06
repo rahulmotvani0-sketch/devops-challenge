@@ -5,34 +5,76 @@ metadata:
   labels:
     app: pingboard
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: pingboard
   template:
     metadata:
       labels:
-        app: pingboard-api
+        app: pingboard
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: pingboard
-          image: pingboard:latest
-          imagePullPolicy: Always
+          image: pingboard:0.1.0
+          imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 5000
+            - name: http
+              containerPort: 8080
+              protocol: TCP
           env:
             - name: PORT
               value: "8080"
             - name: APP_ENV
               value: production
+            - name: APP_VERSION
+              value: "0.1.0"
             - name: STARTUP_DELAY_SECONDS
               value: "10"
             - name: API_TOKEN
-              value: changeme-super-secret
+              valueFrom:
+                secretKeyRef:
+                  name: pingboard-secret
+                  key: API_TOKEN
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           livenessProbe:
             httpGet:
-              path: /health
-              port: 5000
-            initialDelaySeconds: 1
-            periodSeconds: 2
-            failureThreshold: 1
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 5
+      volumes:
+        - name: tmp
+          emptyDir: {}
