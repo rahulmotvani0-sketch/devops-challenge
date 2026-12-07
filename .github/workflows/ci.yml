@@ -45,8 +45,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Dry-run apply Kubernetes manifests
-        run: kubectl apply --dry-run=client --validate=false -f k8s/
+      - name: Validate manifests with kubeconform
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          ./kubeconform -strict -summary k8s/
 
   docker-build:
     name: Build, Scan & Smoke Test Container

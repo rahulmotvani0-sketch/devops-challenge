@@ -30,7 +30,7 @@
 
 - **App & Tests**: Fixed `/api/checks` to return `401`, gated `debug` mode in `__main__` behind `FLASK_DEBUG`, wrapped long lines to satisfy default `flake8` (79 chars), and added `/readyz` unit tests (`503` during startup delay, `200` after).
 - **Container**: Switched to `python:3.12-slim`, added `.dockerignore`, installed `requirements.txt` before copying `app/`, created non-root user `appuser` (UID `10001`), removed hardcoded `API_TOKEN` and `FLASK_DEBUG`, set `EXPOSE 8080`, and used `exec gunicorn --preload` on `0.0.0.0:${PORT:-8080}` so `SIGTERM` reaches Gunicorn directly and `STARTED_AT` is shared across workers.
-- **CI**: Added `.github/workflows/ci.yml` running on `push` and `pull_request` (`main`, `solution`) with `flake8 app tests`, `pytest -v`, `kubectl apply --dry-run=client --validate=false -f k8s/`, `docker build`, Trivy vulnerability scanning (`CRITICAL,HIGH`), and a live container smoke test (`/healthz`, `401` unauthenticated, `200` authenticated).
+- **CI**: Added `.github/workflows/ci.yml` running on `push` and `pull_request` (`main`, `solution`) with `flake8 app tests`, `pytest -v`, `kubeconform -strict -summary k8s/`, `docker build`, Trivy vulnerability scanning (`CRITICAL,HIGH`), and a live container smoke test (`/healthz`, `401` unauthenticated, `200` authenticated).
 - **Kubernetes**:
   - Unified labels/selectors on `app: pingboard`, aligned ports on `8080` (`http`), switched image to `pingboard:0.1.0` with `imagePullPolicy: IfNotPresent`, and set `replicas: 2`.
   - Moved `API_TOKEN` to `secretKeyRef` (`pingboard-secret` / `API_TOKEN`) instead of committing a secret manifest.
@@ -42,7 +42,6 @@
 - **Lint & Unit Tests**:
   - `.venv/bin/flake8 app tests` -> passed (0 errors).
   - `.venv/bin/pytest -v` -> `7 passed in 0.15s`.
-  - `kubectl apply --dry-run=client --validate=false -f k8s/` -> `deployment.apps/pingboard configured (dry run)`, `service/pingboard configured (dry run)`.
 - **Docker**:
   - `docker build -t pingboard:0.1.0 .` -> succeeded (`pingboard:0.1.0`, `210MB`).
   - `docker run -d -p 18080:8080 -e API_TOKEN=verify-token -e APP_VERSION=0.1.0 -e APP_ENV=test pingboard:0.1.0`
